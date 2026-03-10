@@ -54,25 +54,25 @@ public class JiuzhentongzhiEntity<T> implements Serializable {
 	/**
 	 * 通知编号
 	 */
-					
+				
 	private String tongzhibianhao;
 	
 	/**
 	 * 医生账号
 	 */
-					
+				
 	private String yishengzhanghao;
 	
 	/**
 	 * 电话
 	 */
-					
+				
 	private String dianhua;
 	
 	/**
 	 * 就诊时间
 	 */
-				
+			
 	@JsonFormat(locale="zh", timezone="GMT+8", pattern="yyyy-MM-dd HH:mm:ss")
 	@DateTimeFormat 		
 	private Date jiuzhenshijian;
@@ -80,7 +80,7 @@ public class JiuzhentongzhiEntity<T> implements Serializable {
 	/**
 	 * 通知时间
 	 */
-				
+			
 	@JsonFormat(locale="zh", timezone="GMT+8", pattern="yyyy-MM-dd HH:mm:ss")
 	@DateTimeFormat 		
 	private Date tongzhishijian;
@@ -88,21 +88,47 @@ public class JiuzhentongzhiEntity<T> implements Serializable {
 	/**
 	 * 账号
 	 */
-					
+				
 	private String zhanghao;
 	
 	/**
 	 * 手机
 	 */
-					
+				
 	private String shouji;
 	
 	/**
 	 * 通知备注
 	 */
-					
+				
 	private String tongzhibeizhu;
 	
+	/**
+	 * 通知状态：0-待发送，1-已发送，2-发送失败，3-已读
+	 */
+				
+	private Integer zhuangtai;
+	
+	/**
+	 * 发送次数
+	 */
+				
+	private Integer fasongcishu;
+	
+	/**
+	 * 失败原因
+	 */
+				
+	private String shibaoyuanyin;
+	
+	/**
+	 * 下次重试时间
+	 */
+			
+	@JsonFormat(locale="zh", timezone="GMT+8", pattern="yyyy-MM-dd HH:mm:ss")
+	@DateTimeFormat 		
+	private Date xiacishichongshijian;
+
 
 	@JsonFormat(locale="zh", timezone="GMT+8", pattern="yyyy-MM-dd HH:mm:ss")
 	@DateTimeFormat
@@ -216,6 +242,54 @@ public class JiuzhentongzhiEntity<T> implements Serializable {
 	 */
 	public String getTongzhibeizhu() {
 		return tongzhibeizhu;
+	}
+	/**
+	 * 设置：通知状态
+	 */
+	public void setZhuangtai(Integer zhuangtai) {
+		this.zhuangtai = zhuangtai;
+	}
+	/**
+	 * 获取：通知状态
+	 */
+	public Integer getZhuangtai() {
+		return zhuangtai;
+	}
+	/**
+	 * 设置：发送次数
+	 */
+	public void setFasongcishu(Integer fasongcishu) {
+		this.fasongcishu = fasongcishu;
+	}
+	/**
+	 * 获取：发送次数
+	 */
+	public Integer getFasongcishu() {
+		return fasongcishu;
+	}
+	/**
+	 * 设置：失败原因
+	 */
+	public void setShibaoyuanyin(String shibaoyuanyin) {
+		this.shibaoyuanyin = shibaoyuanyin;
+	}
+	/**
+	 * 获取：失败原因
+	 */
+	public String getShibaoyuanyin() {
+		return shibaoyuanyin;
+	}
+	/**
+	 * 设置：下次重试时间
+	 */
+	public void setXiacishichongshijian(Date xiacishichongshijian) {
+		this.xiacishichongshijian = xiacishichongshijian;
+	}
+	/**
+	 * 获取：下次重试时间
+	 */
+	public Date getXiacishichongshijian() {
+		return xiacishichongshijian;
 	}
 
 }
