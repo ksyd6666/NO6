@@ -191,6 +191,24 @@ public class JiuzhentongzhiController {
         return R.ok();
     }
     
+    /**
+     * 手动重试通知
+     */
+    @RequestMapping("/retry")
+    @SysLog("手动重试通知")
+    public R retry(@RequestBody Long[] ids){
+        for(Long id : ids) {
+            JiuzhentongzhiEntity notification = jiuzhentongzhiService.selectById(id);
+            if (notification != null) {
+                // 重置通知状态为待发送
+                notification.setZhuangtai(0);
+                notification.setXiacishichongshijian(new Date());
+                jiuzhentongzhiService.updateById(notification);
+            }
+        }
+        return R.ok();
+    }
+    
 	
 
 

@@ -23,6 +23,19 @@
 							</el-input>
 						</div>
 					</div>
+					<div class="search_view">
+						<div class="search_label">
+							通知状态：
+						</div>
+						<div class="search_box">
+							<el-select class="search_inp" v-model="searchQuery.zhuangtai" placeholder="通知状态" clearable>
+								<el-option label="待发送" value="0"></el-option>
+								<el-option label="已发送" value="1"></el-option>
+								<el-option label="发送失败" value="2"></el-option>
+								<el-option label="已读" value="3"></el-option>
+							</el-select>
+						</div>
+					</div>
 					<div class="search_btn_view">
 						<el-button class="search_btn" type="primary" @click="searchClick()" size="small">搜索</el-button>
 					</div>
@@ -35,6 +48,10 @@
 					<el-button class="del_btn" type="danger" :disabled="selRows.length?false:true" @click="delClick(null)"  v-if="btnAuth('jiuzhentongzhi','删除')">
 						<i class="iconfont icon-shanchu4"></i>
 						删除
+					</el-button>
+					<el-button class="retry_btn" type="warning" :disabled="selRows.length?false:true" @click="retryClick(null)"  v-if="btnAuth('jiuzhentongzhi','修改')">
+						<i class="iconfont icon-xiugai5"></i>
+						重试
 					</el-button>
 				</div>
 			</div>
@@ -139,7 +156,54 @@
 						{{scope.row.tongzhibeizhu}}
 					</template>
 				</el-table-column>
-				<el-table-column label="操作" width="300" :resizable='true' :sortable='true' align="left" header-align="left">
+				<el-table-column min-width="100"
+					:resizable='true'
+					:sortable='true'
+					align="left"
+					header-align="left"
+					prop="zhuangtai"
+					label="通知状态">
+					<template #default="scope">
+						<el-tag v-if="scope.row.zhuangtai === 0" type="info">待发送</el-tag>
+						<el-tag v-else-if="scope.row.zhuangtai === 1" type="success">已发送</el-tag>
+						<el-tag v-else-if="scope.row.zhuangtai === 2" type="danger">发送失败</el-tag>
+						<el-tag v-else-if="scope.row.zhuangtai === 3" type="warning">已读</el-tag>
+					</template>
+				</el-table-column>
+				<el-table-column min-width="100"
+					:resizable='true'
+					:sortable='true'
+					align="left"
+					header-align="left"
+					prop="fasongcishu"
+					label="发送次数">
+					<template #default="scope">
+						{{scope.row.fasongcishu || 0}}
+					</template>
+				</el-table-column>
+				<el-table-column min-width="140"
+					:resizable='true'
+					:sortable='true'
+					align="left"
+					header-align="left"
+					prop="shibaoyuanyin"
+					label="失败原因">
+					<template #default="scope">
+						{{scope.row.shibaoyuanyin || ''}}
+					</template>
+				</el-table-column>
+				<el-table-column min-width="180"
+					:resizable='true'
+					:sortable='true'
+					align="left"
+					header-align="left"
+					prop="xiacishichongshijian"
+					label="下次重试时间">
+					<template #default="scope">
+						{{scope.row.xiacishichongshijian || ''}}
+					</template>
+				</el-table-column>
+				<el-table-column label="操作" width="350" :resizable='true' :sortable='true' align="left" header-align="left">
 					<template #default="scope">
 						<el-button class="view_btn" type="info" v-if=" btnAuth('jiuzhentongzhi','查看')" @click="infoClick(scope.row.id)">
 							<i class="iconfont icon-sousuo2"></i>
@@ -151,6 +215,9 @@
 						<el-button class="del_btn" type="danger" @click="delClick(scope.row.id)"  v-if="btnAuth('jiuzhentongzhi','删除')">
 							<i class="iconfont icon-shanchu4"></i>
 							删除						</el-button>
+						<el-button class="retry_btn" type="warning" @click="retryClick(scope.row.id)" v-if="btnAuth('jiuzhentongzhi','修改') && scope.row.zhuangtai === 2">
+							<i class="iconfont icon-xiugai5"></i>
+							重试						</el-button>
 						<el-button class="cross_btn" v-if="btnAuth('jiuzhentongzhi','签到')" type="success" @click="jiuzhenqiandaoCrossAddOrUpdateHandler(scope.row,'cross','','','','')">
 							<i class="iconfont icon-dingdan3"></i>
 							签到
@@ -239,8 +306,11 @@
 			params['yishengzhanghao'] = '%' + searchQuery.value.yishengzhanghao + '%'
 		}
 		if(searchQuery.value.zhanghao&&searchQuery.value.zhanghao!=''){
-			params['zhanghao'] = '%' + searchQuery.value.zhanghao + '%'
-		}
+						params['zhanghao'] = '%' + searchQuery.value.zhanghao + '%'
+					}
+					if(searchQuery.value.zhuangtai!==undefined&&searchQuery.value.zhuangtai!=''){
+						params['zhuangtai'] = searchQuery.value.zhuangtai
+					}
 		context.$http({
 			url: `${tableName}/page`,
 			method: 'get',
@@ -326,13 +396,43 @@
 	}
 
 	const infoClick = (id=null)=>{
-		if(id){
-			formRef.value.init(id,'info')
+			if(id){
+				formRef.value.init(id,'info')
+			}
+			else if(selRows.value.length){
+				formRef.value.init(selRows.value[0].id,'info')
+			}
 		}
-		else if(selRows.value.length){
-			formRef.value.init(selRows.value[0].id,'info')
+		// 重试
+		const retryClick = (id) => {
+			let ids = ref([])
+			if (id) {
+				ids.value = [id]
+			} else {
+				if (selRows.value.length) {
+					for (let x in selRows.value) {
+						ids.value.push(selRows.value[x].id)
+					}
+				} else {
+					return false
+				}
+			}
+			ElMessageBox.confirm(`是否重试选中通知`, '提示', {
+				confirmButtonText: '是',
+				cancelButtonText: '否',
+				type: 'warning',
+			}).then(() => {
+				context.$http({
+					url: `${tableName}/retry`,
+					method: 'post',
+					data: ids.value
+				}).then(res => {
+					context?.$toolUtil.message('重试成功', 'success',()=>{
+						getList()
+					})
+				})
+			}).catch(_ => {})
 		}
-	}
 	// 表单
 	// 预览文件
 	const preClick = (file) =>{
